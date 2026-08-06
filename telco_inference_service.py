@@ -1,20 +1,21 @@
-from fastapi import FastAPI
 import joblib
 import pandas as pd
+from fastapi import FastAPI
+from telco_feature_engineering import engineer_features
 
 app = FastAPI()
 
-# Load candidate model by default
-model = joblib.load("models/candidate_model.pkl")
-model_version = "candidate_v1"
+# Load candidate pipeline
+model = joblib.load("models/candidate_pipeline.pkl")
 
 @app.post("/predict")
-def predict(input_data: dict):
-    df = pd.DataFrame([input_data])
+def predict(request: dict):
+    df = pd.DataFrame([request])
+    df = engineer_features(df)
     prediction = model.predict(df)[0]
-    prob = model.predict_proba(df)[0][1]
+    probability = model.predict_proba(df)[0][1]
     return {
         "prediction": int(prediction),
-        "probability": float(prob),
-        "model_version": model_version
+        "probability": float(probability),
+        "model_version": "candidate_pipeline"
     }

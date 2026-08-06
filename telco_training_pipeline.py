@@ -10,18 +10,28 @@ import joblib
 import json
 import os
 
-def train_pipeline(data_path="data/processed_data.csv"):
+from telco_feature_engineering import engineer_features
+
+def train_pipeline(data_path="data/training_data.csv"):
+    # Load raw dataset
     df = pd.read_csv(data_path)
 
     # Target
-    y = df["Churn"].map({"Yes":1,"No":0})
+    y = df["Churn"].map({"Yes": 1, "No": 0})
+    X = df.drop(columns=["customerID", "Churn"])
 
-    # Drop ID and target
-    X = df.drop(columns=["customerID","Churn"])
+    # Stratified train/val split on raw data (avoid leakage)
+    X_train, X_val, y_train, y_val = train_test_split(
+        X, y, test_size=0.2, random_state=42, stratify=y
+    )
+
+    # Apply feature engineering separately
+    X_train = engineer_features(X_train)
+    X_val = engineer_features(X_val)
 
     # Separate categorical vs numeric
-    cat_cols = X.select_dtypes(include=["object","category"]).columns.tolist()
-    num_cols = X.select_dtypes(include=["int64","float64"]).columns.tolist()
+    cat_cols = X_train.select_dtypes(include=["object", "category"]).columns.tolist()
+    num_cols = X_train.select_dtypes(include=["int64", "float64"]).columns.tolist()
 
     # Preprocessor
     preprocessor = ColumnTransformer(
@@ -31,12 +41,7 @@ def train_pipeline(data_path="data/processed_data.csv"):
         ]
     )
 
-    # Train/val split
-    X_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.2, random_state=42)
-
     results = {}
-
-    # Ensure folders exist
     os.makedirs("models", exist_ok=True)
     os.makedirs("artifacts", exist_ok=True)
 
@@ -47,12 +52,12 @@ def train_pipeline(data_path="data/processed_data.csv"):
     ])
     baseline.fit(X_train, y_train)
     y_pred_base = baseline.predict(X_val)
-    y_prob_base = baseline.predict_proba(X_val)[:,1]
+    y_prob_base = baseline.predict_proba(X_val)[:, 1]
     results["baseline"] = {
         "accuracy": accuracy_score(y_val, y_pred_base),
         "roc_auc": roc_auc_score(y_val, y_prob_base)
     }
-    joblib.dump(baseline, "models/baseline_model.pkl")
+    joblib.dump(baseline, "models/baseline_pipeline.pkl")
 
     # Candidate model
     candidate = Pipeline([
@@ -61,15 +66,15 @@ def train_pipeline(data_path="data/processed_data.csv"):
     ])
     candidate.fit(X_train, y_train)
     y_pred_cand = candidate.predict(X_val)
-    y_prob_cand = candidate.predict_proba(X_val)[:,1]
+    y_prob_cand = candidate.predict_proba(X_val)[:, 1]
     results["candidate"] = {
         "accuracy": accuracy_score(y_val, y_pred_cand),
         "roc_auc": roc_auc_score(y_val, y_prob_cand)
     }
-    joblib.dump(candidate, "models/candidate_model.pkl")
+    joblib.dump(candidate, "models/candidate_pipeline.pkl")
 
     # Save evaluation report
-    with open("artifacts/eval_report.json","w") as f:
+    with open("artifacts/eval_report.json", "w") as f:
         json.dump(results, f, indent=4)
 
     print("Training complete. Results:", results)
