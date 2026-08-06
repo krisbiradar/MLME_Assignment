@@ -1,0 +1,4 @@
+customerID,gender,SeniorCitizen,Partner,Dependents,tenure,PhoneService,InternetService,OnlineSecurity,OnlineBackup,TechSupport,StreamingTV,StreamingMovies,Contract,PaperlessBilling,PaymentMethod,MonthlyCharges,TotalCharges,Churn,tenure_bucket,charges_ratio,is_partner,is_dependents,services_count,tenure_monthly_interaction
+1111-AAAAA,Female,0,Yes,No,5,Yes,DSL,No,No,No,No,No,Month-to-month,Yes,Electronic check,75.0,375.0,No,0-12,0.19946808510638298,1,0,1,375.0
+2222-BBBBB,Male,1,No,No,10,Yes,Fiber optic,Yes,No,Yes,Yes,Yes,Month-to-month,Yes,Electronic check,95.0,950.0,Yes,0-12,0.09989484752891693,0,0,5,950.0
+3333-CCCCC,Female,0,Yes,Yes,20,Yes,Fiber optic,No,Yes,No,Yes,No,One year,No,Mailed check,65.0,1300.0,No,12-24,0.04996156802459646,1,1,3,1300.0

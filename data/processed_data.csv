@@ -1,0 +1,13 @@
+customerID,gender,SeniorCitizen,Partner,Dependents,tenure,PhoneService,InternetService,OnlineSecurity,OnlineBackup,TechSupport,StreamingTV,StreamingMovies,Contract,PaperlessBilling,PaymentMethod,MonthlyCharges,TotalCharges,Churn,tenure_bucket,charges_ratio,is_partner,is_dependents,services_count,tenure_monthly_interaction
+7590-VHVEG,Female,0,Yes,No,1,No,DSL,No,Yes,No,No,No,Month-to-month,Yes,Electronic check,29.85,29.85,No,0-12,0.9675850891410048,1,0,1,29.85
+5575-GNVDE,Male,0,No,No,34,Yes,DSL,Yes,No,Yes,No,No,One year,No,Mailed check,56.95,1889.5,No,24-48,0.03012430573922243,0,0,3,1936.3000000000002
+3668-QPYBK,Male,0,No,No,2,Yes,DSL,No,Yes,No,No,No,Month-to-month,Yes,Mailed check,53.85,108.15,Yes,0-12,0.4933577645442052,0,0,2,107.7
+7590-VHVEG,Female,0,Yes,No,1,No,DSL,No,Yes,No,No,No,Month-to-month,Yes,Electronic check,29.85,29.85,No,0-12,0.9675850891410048,1,0,1,29.85
+5575-GNVDE,Male,0,No,No,34,Yes,DSL,Yes,No,Yes,No,No,One year,No,Mailed check,56.95,1889.5,No,24-48,0.03012430573922243,0,0,3,1936.3000000000002
+3668-QPYBK,Male,0,No,No,2,Yes,DSL,No,Yes,No,No,No,Month-to-month,Yes,Mailed check,53.85,108.15,Yes,0-12,0.4933577645442052,0,0,2,107.7
+7590-VHVEG,Female,0,Yes,No,1,No,DSL,No,Yes,No,No,No,Month-to-month,Yes,Electronic check,29.85,29.85,No,0-12,0.9675850891410048,1,0,1,29.85
+5575-GNVDE,Male,0,No,No,34,Yes,DSL,Yes,No,Yes,No,No,One year,No,Mailed check,56.95,1889.5,No,24-48,0.03012430573922243,0,0,3,1936.3000000000002
+3668-QPYBK,Male,0,No,No,2,Yes,DSL,No,Yes,No,No,No,Month-to-month,Yes,Mailed check,53.85,108.15,Yes,0-12,0.4933577645442052,0,0,2,107.7
+7590-VHVEG,Female,0,Yes,No,1,No,DSL,No,Yes,No,No,No,Month-to-month,Yes,Electronic check,29.85,29.85,No,0-12,0.9675850891410048,1,0,1,29.85
+5575-GNVDE,Male,0,No,No,34,Yes,DSL,Yes,No,Yes,No,No,One year,No,Mailed check,56.95,1889.5,No,24-48,0.03012430573922243,0,0,3,1936.3000000000002
+3668-QPYBK,Male,0,No,No,2,Yes,DSL,No,Yes,No,No,No,Month-to-month,Yes,Mailed check,53.85,108.15,Yes,0-12,0.4933577645442052,0,0,2,107.7

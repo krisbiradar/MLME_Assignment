@@ -1,0 +1,10 @@
+{
+    "baseline": {
+        "accuracy": 1.0,
+        "roc_auc": NaN
+    },
+    "candidate": {
+        "accuracy": 1.0,
+        "roc_auc": NaN
+    }
+}

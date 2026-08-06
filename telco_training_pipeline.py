@@ -1,0 +1,78 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, roc_auc_score
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+import joblib
+import json
+import os
+
+def train_pipeline(data_path="data/processed_data.csv"):
+    df = pd.read_csv(data_path)
+
+    # Target
+    y = df["Churn"].map({"Yes":1,"No":0})
+
+    # Drop ID and target
+    X = df.drop(columns=["customerID","Churn"])
+
+    # Separate categorical vs numeric
+    cat_cols = X.select_dtypes(include=["object","category"]).columns.tolist()
+    num_cols = X.select_dtypes(include=["int64","float64"]).columns.tolist()
+
+    # Preprocessor
+    preprocessor = ColumnTransformer(
+        transformers=[
+            ("cat", OneHotEncoder(handle_unknown="ignore"), cat_cols),
+            ("num", StandardScaler(), num_cols)
+        ]
+    )
+
+    # Train/val split
+    X_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.2, random_state=42)
+
+    results = {}
+
+    # Ensure folders exist
+    os.makedirs("models", exist_ok=True)
+    os.makedirs("artifacts", exist_ok=True)
+
+    # Baseline model
+    baseline = Pipeline([
+        ("preprocess", preprocessor),
+        ("model", LogisticRegression(max_iter=500))
+    ])
+    baseline.fit(X_train, y_train)
+    y_pred_base = baseline.predict(X_val)
+    y_prob_base = baseline.predict_proba(X_val)[:,1]
+    results["baseline"] = {
+        "accuracy": accuracy_score(y_val, y_pred_base),
+        "roc_auc": roc_auc_score(y_val, y_prob_base)
+    }
+    joblib.dump(baseline, "models/baseline_model.pkl")
+
+    # Candidate model
+    candidate = Pipeline([
+        ("preprocess", preprocessor),
+        ("model", RandomForestClassifier(n_estimators=200, random_state=42))
+    ])
+    candidate.fit(X_train, y_train)
+    y_pred_cand = candidate.predict(X_val)
+    y_prob_cand = candidate.predict_proba(X_val)[:,1]
+    results["candidate"] = {
+        "accuracy": accuracy_score(y_val, y_pred_cand),
+        "roc_auc": roc_auc_score(y_val, y_prob_cand)
+    }
+    joblib.dump(candidate, "models/candidate_model.pkl")
+
+    # Save evaluation report
+    with open("artifacts/eval_report.json","w") as f:
+        json.dump(results, f, indent=4)
+
+    print("Training complete. Results:", results)
+
+if __name__ == "__main__":
+    train_pipeline()

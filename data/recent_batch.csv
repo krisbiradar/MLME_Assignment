@@ -1,0 +1,4 @@
+customerID,gender,SeniorCitizen,Partner,Dependents,tenure,PhoneService,InternetService,OnlineSecurity,OnlineBackup,TechSupport,StreamingTV,StreamingMovies,Contract,PaperlessBilling,PaymentMethod,MonthlyCharges,TotalCharges,Churn
+1111-AAAAA,Female,0,Yes,No,5,Yes,DSL,No,No,No,No,No,Month-to-month,Yes,Electronic check,75.00,375.00,No
+2222-BBBBB,Male,1,No,No,10,Yes,Fiber optic,Yes,No,Yes,Yes,Yes,Month-to-month,Yes,Electronic check,95.00,950.00,Yes
+3333-CCCCC,Female,0,Yes,Yes,20,Yes,Fiber optic,No,Yes,No,Yes,No,One year,No,Mailed check,65.00,1300.00,No
