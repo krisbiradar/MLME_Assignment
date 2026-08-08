@@ -1,5 +1,9 @@
 import pandas as pd
 
+
+def _relative_shift(current, reference, epsilon=1e-9):
+    return abs(current - reference) / max(abs(reference), epsilon)
+
 def drift_check(train_path="data/processed_data.csv", recent_path="data/recent_batch_processed.csv"):
     train = pd.read_csv(train_path)
     recent = pd.read_csv(recent_path)
@@ -11,9 +15,13 @@ def drift_check(train_path="data/processed_data.csv", recent_path="data/recent_b
         train_mean, recent_mean = train[feat].mean(), recent[feat].mean()
         train_std, recent_std = train[feat].std(), recent[feat].std()
 
-        if abs(train_mean - recent_mean) > 0.1 * train_std:
+        if pd.isna(train_std) or pd.isna(recent_std):
+            warnings.append(f"Insufficient observations for {feat}")
+            continue
+
+        if _relative_shift(recent_mean, train_mean) > 0.10:
             warnings.append(f"Drift detected in {feat}: mean shift")
-        if abs(train_std - recent_std) > 0.1 * train_std:
+        if _relative_shift(recent_std, train_std) > 0.10:
             warnings.append(f"Drift detected in {feat}: std shift")
 
     return warnings

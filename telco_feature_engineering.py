@@ -1,15 +1,30 @@
 import pandas as pd
 
 def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Return a feature-enriched copy without mutating the caller's DataFrame."""
+    required = {
+        "TotalCharges", "MonthlyCharges", "tenure", "Partner", "Dependents",
+        "PhoneService", "InternetService", "OnlineSecurity", "OnlineBackup",
+        "TechSupport", "StreamingTV", "StreamingMovies",
+    }
+    missing = sorted(required.difference(df.columns))
+    if missing:
+        raise ValueError(f"Missing required columns: {missing}")
+
+    df = df.copy()
+
     # Ensure numeric conversion
     df["TotalCharges"] = pd.to_numeric(df["TotalCharges"], errors="coerce")
-    df["TotalCharges"].fillna(df["MonthlyCharges"] * df["tenure"], inplace=True)
+    df["TotalCharges"] = df["TotalCharges"].fillna(
+        df["MonthlyCharges"] * df["tenure"]
+    )
 
     # Tenure bucket
     df["tenure_bucket"] = pd.cut(
         df["tenure"],
         bins=[0, 12, 24, 48, 72, float("inf")],
-        labels=["0-12", "12-24", "24-48", "48-72", "72+"]
+        labels=["0-12", "12-24", "24-48", "48-72", "72+"],
+        include_lowest=True,
     )
 
     # Charges ratio
@@ -24,9 +39,9 @@ def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
         "PhoneService", "InternetService", "OnlineSecurity",
         "OnlineBackup", "TechSupport", "StreamingTV", "StreamingMovies"
     ]
-    df["services_count"] = df[service_cols].apply(
-        lambda row: sum([1 if val == "Yes" else 0 for val in row]), axis=1
-    )
+    service_active = df[service_cols].eq("Yes")
+    service_active["InternetService"] = df["InternetService"].ne("No")
+    df["services_count"] = service_active.sum(axis=1)
 
     # Interaction feature
     df["tenure_monthly_interaction"] = df["tenure"] * df["MonthlyCharges"]
